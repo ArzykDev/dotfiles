@@ -1,7 +1,0 @@
-[install]
-minimumReleaseAge = 259200 # 3 days
-minimumReleaseAgeExcludes = [
-  "@openai/codex",
-  "agent-browser",
-  "opencode-ai",
-]
