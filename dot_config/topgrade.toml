@@ -3,7 +3,7 @@
 
 [misc]
 
-disable = ["config_update", "containers", "firmware", "flatpak", "node", "pip3", "pnpm", "self_update", "shell", "system", "typst", "vim", "waydroid", "yarn"]
+disable = ["config_update", "containers", "firmware", "flatpak", "github_cli_skills", "node", "pip3", "pnpm", "self_update", "shell", "system", "tailscale", "typst", "vim", "waydroid", "yarn"]
 
 [skills]
 package_manager = "pnpm"
