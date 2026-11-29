@@ -56,6 +56,8 @@ require('conform').setup({
     javascript = web, javascriptreact = web, typescript = web, typescriptreact = web,
     json = { 'biome', 'prettier', 'biome_any', stop_after_first = true },
     jsonc = { 'biome', 'prettier', 'biome_any', stop_after_first = true },
+    markdown = { 'biome', 'prettier', 'biome_any', stop_after_first = true },
+    yaml = { 'biome', 'prettier', 'biome_any', stop_after_first = true },
     css = web,
     python = { 'black' }, -- only found on PATH inside a venv that installs it
   },
