@@ -6,10 +6,6 @@
     "CLAUDE_CODE_PLUGIN_PREFER_HTTPS": "1",
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/usage-guard"
   },
-  "attribution": {
-    "commit": "",
-    "pr": ""
-  },
   "permissions": {
     "allow": [
       "mcp__context7__resolve-library-id",
@@ -43,7 +39,10 @@
       "Bash(type:*)"
     ],
     "deny": [
-      "WebSearch"
+      "WebSearch",
+      "Read(**/.env)",
+      "Read(~/.pgpass)",
+      "Read(~/.ssh/id_*)"
     ],
     "defaultMode": "auto"
   },
@@ -75,6 +74,34 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/worktree-guard.sh"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/op-guard.sh"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/git-guard.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/secret-redact.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Read|Grep|Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/secret-redact.sh"
           }
         ]
       }
