@@ -56,6 +56,16 @@
             "command": "mise env -s bash > \"$CLAUDE_ENV_FILE\""
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/glados/glados hook",
+            "async": true
+          }
+        ]
       }
     ],
     "CwdChanged": [
@@ -113,8 +123,29 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/notify.sh",
+            "command": "~/.claude/glados/glados hook",
             "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/glados/glados hook",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/glados/glados hook"
           }
         ]
       }

@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# GLaDOS voice lines as Claude Code sound cues.
+#   glados hook             read a hook payload on stdin, play a fitting line
+#   glados pick <situation> play a random line from that pool
+#   glados say <id>         play one specific line (ids from `glados find`)
+#   glados find <word>...   search captions: id, seconds, caption
+#   glados pools            list situations and pool sizes
+#   glados volume [0-100]   show or set playback volume (per machine)
+# Scripts and pools.tsv live here (chezmoi); the audio pack is copied
+# separately to $GLADOS_HOME (lines/<id>.mp3 + catalog.tsv) because it is
+# Valve's and stays out of the dotfiles repo.
+# Bash 3.2-safe: macOS ships nothing newer.
+set -u
+
+here=$(cd "$(dirname "$0")" && pwd)
+pack=${GLADOS_HOME:-$HOME/.local/share/glados}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/glados
+QUIET_GAP=15      # hooks stay silent this long after any line started
+MIN_TURN=90       # Stop only speaks after a working turn at least this long
+LONG_TURN=600
+volfile=${XDG_CONFIG_HOME:-$HOME/.config}/glados/volume
+mkdir -p "$state"
+
+play() { # <id>; detached so a hook (or an exiting session) never waits on audio
+  local f="$pack/lines/$1.mp3"
+  [ -f "$f" ] || { echo "glados: no such line: $1" >&2; return 1; }
+  date +%s > "$state/last"
+  { echo "$1"; tail -n 40 "$state/recent" 2>/dev/null; } > "$state/recent.new" && mv "$state/recent.new" "$state/recent"
+  local v; v=$(cat "$volfile" 2>/dev/null || echo 100)
+  # LC_ALL=C: under a decimal-comma locale the players reject "0.60".
+  local frac; frac=$(LC_ALL=C awk -v v="$v" 'BEGIN {printf "%.2f", v/100}')
+  if [ "$(uname)" = Darwin ]; then nohup afplay -v "$frac" "$f" >/dev/null 2>&1 &
+  else LC_ALL=C nohup sh -c 'pw-play --volume "$2" "$1" || paplay --volume $(($3 * 65536 / 100)) "$1"' sh "$f" "$frac" "$v" >/dev/null 2>&1 &
+  fi
+}
+
+pick() { # <situation>; random pool member not among the recently played
+  local ids n
+  ids=$(awk -F'\t' -v s="$1" '$1==s {print $2}' "$here/pools.tsv")
+  [ -n "$ids" ] || { echo "glados: empty pool: $1" >&2; return 1; }
+  local fresh
+  fresh=$(echo "$ids" | grep -vxF -f "$state/recent" 2>/dev/null) && ids=$fresh
+  n=$(echo "$ids" | wc -l)
+  play "$(echo "$ids" | sed -n "$((RANDOM % n + 1))p")"
+}
+
+stop_situation() { # <transcript>; prints a situation, or nothing for "stay quiet"
+  # Turn = entries after the last real user prompt (tool_result messages are
+  # role:user too). Judged on the turn's final tool result: an earlier error
+  # that was recovered from is not a failed turn.
+  tail -n 600 "$1" 2>/dev/null | jq -rs --argjson min "$MIN_TURN" --argjson long "$LONG_TURN" '
+    def is_prompt: .type == "user" and ((.message.content | type) == "string"
+      or ((.message.content | type) == "array"
+          and ((.message.content | map(.type) | index("tool_result")) | not)));
+    (map(is_prompt) | rindex(true)) as $u
+    | if $u == null then empty else
+        (now - (.[$u].timestamp | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) as $dur
+        | [ .[$u+1:][] | select(.type == "user") | .message.content
+            | select(type == "array") | .[] | select(.type == "tool_result") ] as $res
+        | if ($res | length) == 0 or $dur < $min then empty
+          elif ($res | last | .is_error) == true then "done_fail"
+          elif $dur >= $long then "done_long"
+          else "done_ok" end
+      end' 2>/dev/null
+}
+
+hook() {
+  local in ev sit last
+  in=$(cat)
+  if [ ! -d "$pack/lines" ]; then # no audio pack on this machine: old plain sounds
+    [ -x "$HOME/.claude/notify.sh" ] && printf '%s' "$in" | "$HOME/.claude/notify.sh"
+    return 0
+  fi
+  last=$(cat "$state/last" 2>/dev/null || echo 0)
+  [ $(( $(date +%s) - last )) -ge "$QUIET_GAP" ] || return 0
+  ev=$(printf '%s' "$in" | jq -r '.hook_event_name // empty')
+  case "$ev" in
+    Notification)
+      case "$(printf '%s' "$in" | jq -r '.notification_type // empty')" in
+        permission_prompt) sit=permission ;;
+        agent_needs_input) sit=needs_input ;;
+        idle_prompt)       sit=idle ;;
+        agent_completed)   sit=agent_done ;;
+        *) return 0 ;;
+      esac ;;
+    Stop)
+      # Not a handoff while a stop hook continues the turn or background work is still going.
+      [ "$(printf '%s' "$in" | jq -r '.stop_hook_active or any(.background_tasks[]?; .status == "running")')" = true ] && return 0
+      sit=$(stop_situation "$(printf '%s' "$in" | jq -r '.transcript_path // empty')") ;;
+    SessionStart)
+      case "$(printf '%s' "$in" | jq -r '.source // empty')" in
+        startup) sit=start ;;
+        resume)  sit=resume ;;
+        *) return 0 ;; # clear/compact are not arrivals
+      esac ;;
+    SessionEnd)
+      case "$(printf '%s' "$in" | jq -r '.reason // empty')" in
+        clear|resume) return 0 ;; # the session carries on
+        *) sit=end ;;
+      esac ;;
+    *) return 0 ;;
+  esac
+  [ -n "${sit:-}" ] && pick "$sit"
+  return 0
+}
+
+cmd=${1:-}; [ $# -gt 0 ] && shift
+case "$cmd" in
+  hook)  hook ;;
+  pick)  pick "${1:?situation}" ;;
+  say)   play "${1:?line id}" ;;
+  volume)
+    if [ $# -gt 0 ]; then
+      case "$1" in ''|*[!0-9]*) echo "glados: volume is 0-100" >&2; exit 2 ;; esac
+      [ "$1" -le 100 ] || { echo "glados: volume is 0-100" >&2; exit 2; }
+      mkdir -p "$(dirname "$volfile")" && echo "$1" > "$volfile"
+    fi
+    cat "$volfile" 2>/dev/null || echo 100 ;;
+  pools) cut -f1 "$here/pools.tsv" | sort | uniq -c ;;
+  find)
+    [ $# -gt 0 ] || { echo "usage: glados find <word>..." >&2; exit 2; }
+    out=$(cat "$pack/catalog.tsv")
+    for w in "$@"; do out=$(echo "$out" | grep -i -- "$w"); done
+    echo "$out" | awk -F'\t' 'NF {printf "%s\t%.1fs\t%s\n", $1, $2, $3}' ;;
+  *) sed -n '2,8s/^# //p' "$0"; exit 2 ;;
+esac

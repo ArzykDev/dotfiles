@@ -170,6 +170,20 @@ After parallel work, run a QA pass for consistency across agents. After a
 session hiccup, check for duplicate agent sets before trusting completion
 reports.
 
+## GLaDOS Voice Cues
+
+Hooks already play a GLaDOS line on permission prompts, idle, agent events,
+session start/end, and at the end of a long working turn. When a specific line
+would land better than a random one — a real handoff after long work, or
+something I should look at now — pick it yourself, at most once per turn:
+
+    ~/.claude/glados/glados find <word>...   # search captions -> id, length
+    ~/.claude/glados/glados say <id>
+
+Choose a line that comments on what actually happened, under ~6 s. Hooks stay
+quiet for 15 s after a `say`, so it won't double up. Skip silently if the
+command or the audio pack is missing (not every machine has it).
+
 ## Project Instructions
 
 Before creating, restructuring, or bridging `AGENTS.md`/`CLAUDE.md` files, load
