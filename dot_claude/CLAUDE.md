@@ -153,11 +153,9 @@ scan any plan or notes pasted into a PR body for a stray "Fixes #42" first.
 
 ## Subagents
 
-Pick the model by the task, not the session's model. Sonnet is the default for
-delegated work — search, file edits, focused refactors, routine analysis. Opus
-only for genuinely complex subtasks: intricate multi-file reasoning, subtle
-debugging, architecture-level design. Never run subagents or workflow stages as
-Fable; the code-review workflow uses Opus at most (Sonnet for lighter stages).
+Never set `model` on an Agent call or a workflow `agent()` unless I explicitly
+ask for a specific model. Settings pin the default subagent model (Opus 5.5
+via `CLAUDE_CODE_SUBAGENT_MODEL`); an explicit `model` overrides it.
 
 Every brief must tell the agent to:
 

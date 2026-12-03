@@ -4,7 +4,8 @@
   "env": {
     "USE_BUILTIN_RIPGREP": "0",
     "CLAUDE_CODE_PLUGIN_PREFER_HTTPS": "1",
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/usage-guard"
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/usage-guard",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-opus-5-5"
   },
   "permissions": {
     "allow": [
@@ -119,6 +120,7 @@
       }
     ]
   },
+  "enableWorkflows": true,
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh",
@@ -171,5 +173,10 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  }
 }
