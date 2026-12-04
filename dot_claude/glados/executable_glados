@@ -71,6 +71,11 @@ hook() {
     [ -x "$HOME/.claude/notify.sh" ] && printf '%s' "$in" | "$HOME/.claude/notify.sh"
     return 0
   fi
+  # Quitting the desktop app ends every session at once; mkdir is the atomic
+  # claim so one of them speaks. A hook killed mid-claim leaves a stale lock.
+  find "$state/lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null
+  mkdir "$state/lock" 2>/dev/null || return 0
+  trap 'rmdir "$state/lock" 2>/dev/null' EXIT
   last=$(cat "$state/last" 2>/dev/null || echo 0)
   [ $(( $(date +%s) - last )) -ge "$QUIET_GAP" ] || return 0
   ev=$(printf '%s' "$in" | jq -r '.hook_event_name // empty')
