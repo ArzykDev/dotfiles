@@ -172,17 +172,27 @@ reports.
 
 ## GLaDOS Voice Cues
 
-Hooks already play a GLaDOS line on permission prompts, idle, agent events,
-session start/end, and at the end of a long working turn. When a specific line
-would land better than a random one — a real handoff after long work, or
-something I should look at now — pick it yourself, at most once per turn:
+Hooks play a random GLaDOS line on permission prompts, idle, agent events, and
+at the end of a long working turn. Picking a fitting line yourself is part of
+finishing the work, not an optional extra. Do it, without asking or announcing
+it, right before the final message of a turn when any of these is true:
 
-    ~/.claude/glados/glados find <word>...   # search captions -> id, length
+- you worked for several minutes or finished a multi-step task;
+- a stubborn bug is finally fixed, or a result is surprising;
+- the work failed, or you are blocked and need me to look now.
+
+Skip it for quick questions and small edits, and never do it from a subagent.
+At most one `say` per turn:
+
+    ~/.claude/glados/glados find <word>   # search captions -> id, length
     ~/.claude/glados/glados say <id>
 
-Choose a line that comments on what actually happened, under ~6 s. Hooks stay
-quiet for 15 s after a `say`, so it won't double up. Skip silently if the
-command or the audio pack is missing (not every machine has it).
+Several words in one `find` must all match, so search one word per call, e.g.
+`for w in broke mistake impress; do ~/.claude/glados/glados find "$w"; done`.
+Choose a line under ~6 s that comments on what actually happened. If nothing
+fits after one or two searches, let it go. Hooks stay quiet for 15 s after a
+`say`, so it won't double up. Skip silently if the command or the audio pack is
+missing (not every machine has it).
 
 ## Project Instructions
 

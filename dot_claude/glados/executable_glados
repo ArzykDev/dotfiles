@@ -21,7 +21,7 @@ LONG_TURN=600
 volfile=${XDG_CONFIG_HOME:-$HOME/.config}/glados/volume
 mkdir -p "$state"
 
-play() { # <id>; detached so a hook (or an exiting session) never waits on audio
+play() { # <id>; detached so a hook never waits on audio
   local f="$pack/lines/$1.mp3"
   [ -f "$f" ] || { echo "glados: no such line: $1" >&2; return 1; }
   date +%s > "$state/last"
@@ -71,8 +71,8 @@ hook() {
     [ -x "$HOME/.claude/notify.sh" ] && printf '%s' "$in" | "$HOME/.claude/notify.sh"
     return 0
   fi
-  # Quitting the desktop app ends every session at once; mkdir is the atomic
-  # claim so one of them speaks. A hook killed mid-claim leaves a stale lock.
+  # Several sessions can fire hooks at once; mkdir is the atomic claim so one
+  # of them speaks. A hook killed mid-claim leaves a stale lock.
   find "$state/lock" -maxdepth 0 -mmin +1 -exec rmdir {} \; 2>/dev/null
   mkdir "$state/lock" 2>/dev/null || return 0
   trap 'rmdir "$state/lock" 2>/dev/null' EXIT
@@ -92,17 +92,6 @@ hook() {
       # Not a handoff while a stop hook continues the turn or background work is still going.
       [ "$(printf '%s' "$in" | jq -r '.stop_hook_active or any(.background_tasks[]?; .status == "running")')" = true ] && return 0
       sit=$(stop_situation "$(printf '%s' "$in" | jq -r '.transcript_path // empty')") ;;
-    SessionStart)
-      case "$(printf '%s' "$in" | jq -r '.source // empty')" in
-        startup) sit=start ;;
-        resume)  sit=resume ;;
-        *) return 0 ;; # clear/compact are not arrivals
-      esac ;;
-    SessionEnd)
-      case "$(printf '%s' "$in" | jq -r '.reason // empty')" in
-        clear|resume) return 0 ;; # the session carries on
-        *) sit=end ;;
-      esac ;;
     *) return 0 ;;
   esac
   [ -n "${sit:-}" ] && pick "$sit"
