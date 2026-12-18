@@ -1,0 +1,17 @@
+# HDR on Wayland only works through the waylandvk context in 0.41
+{{ if eq .chezmoi.os "linux" -}}
+gpu-api=vulkan
+{{ end -}}
+hwdec=auto-safe
+profile=high-quality
+deband=yes
+
+alang=cs,cze,ces,en,eng
+slang=cs,cze,ces,en,eng
+sub-auto=fuzzy
+save-position-on-quit=yes
+keep-open=yes
+autocreate-playlist=same
+
+# uosc draws its own seek/volume indicators
+osd-bar=no

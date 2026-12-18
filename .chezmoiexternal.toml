@@ -1,0 +1,14 @@
+# No refreshPeriod: externals only update on `chezmoi apply -R`.
+[".config/mpv/scripts/uosc"]
+    type = "archive"
+    url = "https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip"
+    stripComponents = 2
+    include = ["scripts/uosc/**"]
+[".config/mpv/fonts"]
+    type = "archive"
+    url = "https://github.com/tomasklaen/uosc/releases/latest/download/uosc.zip"
+    stripComponents = 1
+    include = ["fonts/**"]
+[".config/mpv/scripts/thumbfast.lua"]
+    type = "file"
+    url = "https://raw.githubusercontent.com/po5/thumbfast/HEAD/thumbfast.lua"
