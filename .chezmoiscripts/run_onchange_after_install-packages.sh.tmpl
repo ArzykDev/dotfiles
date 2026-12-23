@@ -21,6 +21,10 @@ brew {{ . | quote }}
 {{ range .packages.darwin.brews -}}
 brew {{ . | quote }}
 {{ end -}}
+{{ else -}}
+{{ range .packages.linux.brews -}}
+brew {{ . | quote }}
+{{ end -}}
 {{ end -}}
 EOF
 {{ end -}}

@@ -43,3 +43,6 @@ packages:
   # macOS only: Linux distros already ship a current bash.
   darwin:
     brews: ["bash", "bash-completion@2"]
+  # Linux only: on macOS it would bypass the Finder Trash; use the built-in trash.
+  linux:
+    brews: ["trash-cli"]
