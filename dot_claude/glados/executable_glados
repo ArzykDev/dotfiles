@@ -25,7 +25,7 @@ play() { # <id>; detached so a hook never waits on audio
   local f="$pack/lines/$1.mp3"
   [ -f "$f" ] || { echo "glados: no such line: $1" >&2; return 1; }
   date +%s > "$state/last"
-  { echo "$1"; tail -n 40 "$state/recent" 2>/dev/null; } > "$state/recent.new" && mv "$state/recent.new" "$state/recent"
+  { echo "$1"; tail -n 40 "$state/recent" 2>/dev/null; } > "$state/recent.new"; mv "$state/recent.new" "$state/recent"
   local v; v=$(cat "$volfile" 2>/dev/null || echo 100)
   # LC_ALL=C: under a decimal-comma locale the players reject "0.60".
   local frac; frac=$(LC_ALL=C awk -v v="$v" 'BEGIN {printf "%.2f", v/100}')
