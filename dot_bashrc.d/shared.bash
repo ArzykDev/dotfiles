@@ -5,6 +5,14 @@
 [[ -x /opt/homebrew/bin/brew && ":$PATH:" != *":/opt/homebrew/bin:"* ]] &&
     eval "$(/opt/homebrew/bin/brew shellenv bash)"
 
+# Appended on Linux, not prepended as shellenv does: this also runs for the
+# desktop session, and brew's dbus and friends must not shadow the system's.
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+    export HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew
+    [[ ":$PATH:" == *":$HOMEBREW_PREFIX/bin:"* ]] ||
+        PATH="$PATH:$HOMEBREW_PREFIX/bin:$HOMEBREW_PREFIX/sbin"
+fi
+
 for _d in "$HOME/go/bin" "$HOME/.cargo/bin" "$HOME/.local/bin"; do
     [[ ":$PATH:" == *":$_d:"* ]] || PATH="$_d:$PATH"
 done
@@ -78,13 +86,13 @@ eval "$(mise activate bash)"
 eval "$(starship init bash)"
 eval "$(zoxide init bash)"
 
-# Homebrew's bash finds its flyline on the default loadables path;
-# install.sh (Linux) drops it in ~/.local/lib instead.
+# Homebrew's bash finds its flyline on the default loadables path; the system
+# bash on Linux needs the full path to it.
 # Fedora's default path ends in ".", so a bare `enable` that misses the system
 # dirs would dlopen ./flyline from whatever directory the terminal opened in.
 BASH_LOADABLES_PATH=${BASH_LOADABLES_PATH%:.}
 if enable flyline 2>/dev/null ||
-    enable -f "$HOME/.local/lib/libflyline.so" flyline 2>/dev/null; then
+    enable -f "${HOMEBREW_PREFIX:-}/lib/bash/flyline" flyline 2>/dev/null; then
     # JSONL store shared across sessions; also what `flyline history import` fills.
     flyline history --backend flyline
     # flyline doesn't run PROMPT_COMMAND after runBashCommand, so the cd would

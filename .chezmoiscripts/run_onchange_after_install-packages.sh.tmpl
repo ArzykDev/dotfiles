@@ -1,0 +1,26 @@
+{{ if ne .chezmoi.os "windows" -}}
+#!/bin/bash
+# Without set -e a failed install still exits 0, so chezmoi records the script
+# as applied and never retries it until packages.yaml changes again.
+# run_after_ so that a failure here can't keep the dotfiles from being written.
+set -eu
+
+# By path: on a new machine the running shell predates shared.bash's PATH setup.
+brew={{ if eq .chezmoi.os "darwin" }}/opt/homebrew{{ else }}/home/linuxbrew/.linuxbrew{{ end }}/bin/brew
+if [ ! -x "$brew" ]; then
+  echo "Homebrew missing; install it from https://brew.sh, then re-run chezmoi apply" >&2
+  exit 1
+fi
+
+# --verbose: otherwise brew hides all output until the whole batch is done.
+"$brew" bundle --verbose --file=/dev/stdin <<EOF
+{{ range .packages.brews -}}
+brew {{ . | quote }}
+{{ end -}}
+{{ if eq .chezmoi.os "darwin" -}}
+{{ range .packages.darwin.brews -}}
+brew {{ . | quote }}
+{{ end -}}
+{{ end -}}
+EOF
+{{ end -}}

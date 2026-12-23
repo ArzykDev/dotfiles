@@ -220,8 +220,8 @@ heredocs, and inline Python are fine for edits. When shelling out:
 - **Search/data:** `rg`, `fd`, `jq`, `yq`.
 - Before hand-rolling something a specialized tool would do better
   (benchmarking, LOC stats, disk usage, media probing, format conversion…),
-  check what's installed: `command -v <tool>`, `mise ls`, **(macOS)** `brew
-  leaves`, **(Linux)** `dnf repoquery --userinstalled`. Use it if present;
+  check what's installed: `command -v <tool>`, `mise ls`, `brew leaves`,
+  **(Fedora)** `dnf repoquery --userinstalled`. Use it if present;
   suggest it if missing rather than installing it yourself.
 
 **mise** manages Node, Go, npm, pnpm, yarn — *not* rust/python/bun, which stay

@@ -25,6 +25,15 @@ after `shared.bash`.
 
 ## Bootstrap a New Machine
 
+CLI tools, chezmoi included, come from Homebrew on macOS and Linux. Install it
+from <https://brew.sh>, then run `brew install chezmoi`.
+
+Runtimes come from mise, which the shell config expects to be installed:
+
+```sh
+curl https://mise.run | sh
+```
+
 Encrypted files (`~/.ssh/config`) need the age key in place before the first
 apply, otherwise `chezmoi init --apply` leaves them undecrypted:
 
