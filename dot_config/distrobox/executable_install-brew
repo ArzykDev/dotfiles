@@ -1,0 +1,16 @@
+#!/bin/sh
+# Give a distrobox its own Homebrew plus the tools its .bashrc loads. Run as the
+# container user by init_hooks at every start (see scratch.ini), so a failed
+# install is retried next time.
+set -eu
+
+[ -e /run/.containerenv ] || exit 0       # not in a container
+
+prefix=/home/linuxbrew/.linuxbrew
+[ -x "$prefix/bin/starship" ] && [ -e "$prefix/lib/bash/flyline" ] && exit 0
+
+if [ ! -x "$prefix/bin/brew" ]; then
+    installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+    NONINTERACTIVE=1 /bin/bash -c "$installer"
+fi
+"$prefix/bin/brew" install starship flyline

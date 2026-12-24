@@ -1,0 +1,11 @@
+# Scratchpad box for Claude Code sessions: full sudo, dnf and its own Homebrew.
+# Not a sandbox: the real home stays mounted read-write.
+#   distrobox assemble create --replace --file ~/.config/distrobox/scratch.ini
+[scratch]
+image=registry.fedoraproject.org/fedora-toolbox:latest
+pull=true
+# Homebrew needs a system compiler.
+additional_packages="gcc gcc-c++ make git procps-ng file"
+# These replace the container_init_hook in distrobox.conf, so seed-home is repeated.
+init_hooks="su - {{ .chezmoi.username }} -s /bin/sh -c {{ .chezmoi.homeDir }}/.config/distrobox/seed-home || true"
+init_hooks="su - {{ .chezmoi.username }} -s /bin/sh -c {{ .chezmoi.homeDir }}/.config/distrobox/install-brew || true"

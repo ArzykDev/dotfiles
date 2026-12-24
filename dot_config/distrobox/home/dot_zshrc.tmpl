@@ -3,11 +3,11 @@
 # shouldn't share with the host or doesn't have.
 #
 # The PATH loop is only a safety net for shells that don't inherit the host env
-# (su, cron); distrobox forwards the host's PATH anyway. Those binaries are
-# cargo-binstall'd with a low glibc baseline, so they run in older guests.
+# (su, cron); distrobox forwards the host's PATH anyway. Homebrew is the box's
+# own, if it has one (see scratch.ini); the host's is not mounted.
 # Appended, not prepended, so the box's own toolchain wins.
-for _d in bin .local/bin .cargo/bin; do
-    [[ -d {{ .chezmoi.homeDir }}/$_d ]] && PATH="$PATH:{{ .chezmoi.homeDir }}/$_d"
+for _d in {{ .chezmoi.homeDir }}/{bin,.local/bin} /home/linuxbrew/.linuxbrew/{bin,sbin}; do
+    [[ -d $_d && ":$PATH:" != *":$_d:"* ]] && PATH="$PATH:$_d"
 done
 unset _d
 export PATH
