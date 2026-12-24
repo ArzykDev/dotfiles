@@ -222,10 +222,20 @@ heredocs, and inline Python are fine for edits. When shelling out:
   (benchmarking, LOC stats, disk usage, media probing, format conversion…),
   check what's installed: `command -v <tool>`, `mise ls`, `brew leaves`,
   **(Fedora)** `dnf repoquery --userinstalled`. Use it if present;
-  suggest it if missing rather than installing it yourself.
+  if missing, see below.
 
-**mise** manages Node, Go, npm, pnpm, yarn — *not* rust/python/bun, which stay
-on rustup/uv/bun. A hook injects `mise env` for the current directory into every
-Bash call, so run project commands directly (`npm test`, no `mise exec`).
+**Installing tools:** on the host, ask before installing anything outside mise
+(brew, `uv tool`, dnf/rpm-ostree, curl installers). Inside a distrobox
+(`$CONTAINER_ID` is set), install whatever you need without asking, through
+whatever is available: the distro's package manager with `sudo`, or the box's
+own brew. There is no mise there. Only tools are isolated: my real home
+(`$DISTROBOX_HOST_HOME`) and `/run/host` are the live host, so the safety rules
+above still apply, and never install onto the host from a box
+(`distrobox-host-exec`).
+
+**mise** (host only) manages Node, Go, npm, pnpm, yarn — *not* rust/python/bun,
+which stay on rustup/uv/bun. A hook injects `mise env` for the current directory
+into every Bash call, so run project commands directly (`npm test`, no `mise
+exec`).
 Gotcha: within a single compound call, `cd sub && cmd` still has the pre-`cd`
 env — `cd` in its own call first, or use `cd sub && mise x -- cmd`.
