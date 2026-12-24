@@ -15,3 +15,11 @@ autocreate-playlist=same
 
 # uosc draws its own seek/volume indicators
 osd-bar=no
+{{- if eq .chezmoi.hostname "arzyk-zenbook" }}
+
+# mutter advertises 10000 nits instead of the panel's 617 (mutter#4694)
+[zenbook-hdr]
+profile-cond=get("display-names", {})[1] == "eDP-1" and get("video-target-params/gamma") == "pq"
+profile-restore=copy
+target-peak=617
+{{- end }}
