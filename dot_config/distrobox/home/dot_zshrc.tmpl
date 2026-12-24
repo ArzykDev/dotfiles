@@ -1,13 +1,11 @@
-# Deliberately minimal: starship and mise. The host's .zshrc.shared is not used —
+# Deliberately minimal: starship only. The host's .zshrc.shared is not used —
 # zinit, atuin, fzf-tab and abbr all want state, keys or binaries a box either
 # shouldn't share with the host or doesn't have.
 #
-# The PATH loop is only a safety net for shells that don't inherit the host env
-# (su, cron); distrobox forwards the host's PATH anyway. Homebrew is the box's
-# own, if it has one (see scratch.ini); the host's is not mounted.
-# Appended, not prepended, so the box's own toolchain wins.
-for _d in {{ .chezmoi.homeDir }}/{bin,.local/bin} /home/linuxbrew/.linuxbrew/{bin,sbin}; do
-    [[ -d $_d && ":$PATH:" != *":$_d:"* ]] && PATH="$PATH:$_d"
+# distrobox.conf sets PATH; this adds the box's own ~/.local/bin, and Homebrew for
+# shells that start without that environment (su, cron).
+for _d in /home/linuxbrew/.linuxbrew/{bin,sbin} "$HOME/.local/bin"; do
+    [[ ":$PATH:" == *":$_d:"* ]] || PATH="$PATH:$_d"
 done
 unset _d
 export PATH
@@ -26,7 +24,6 @@ setopt hist_ignore_all_dups
 autoload -Uz compinit && compinit
 
 (( $+commands[starship] )) && eval "$(starship init zsh)"
-(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 # Escape hatch for per-box tweaks: unmanaged, so the hook never clobbers it.
 [[ -f $HOME/.zshrc.local ]] && source "$HOME/.zshrc.local"

@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mise env -s bash > \"$CLAUDE_ENV_FILE\""
+            "command": "! command -v mise >/dev/null || mise env -s bash > \"$CLAUDE_ENV_FILE\""
           }
         ]
       }
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "mise env -s bash > \"$CLAUDE_ENV_FILE\""
+            "command": "! command -v mise >/dev/null || mise env -s bash > \"$CLAUDE_ENV_FILE\""
           }
         ]
       }

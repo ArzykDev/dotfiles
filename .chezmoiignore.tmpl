@@ -2,6 +2,9 @@
 .chezmoiscripts/windows/**
 Documents
 {{ end }}
+{{ if ne .chezmoi.os "linux" }}
+.config/distrobox
+{{ end }}
 .codex/config.reference.toml
 README.md
 {{ if ne .chezmoi.hostname "arzyk-desktop" }}

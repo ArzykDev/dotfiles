@@ -1,16 +1,23 @@
 #!/bin/sh
-# Give a distrobox its own Homebrew plus the tools its .bashrc loads. Run as the
-# container user by init_hooks at every start (see scratch.ini), so a failed
-# install is retried next time.
+# Give a distrobox its own Homebrew and tools, so it needs nothing from the host's.
+# Run as the container user by init_hooks at every start (see scratch.ini): a
+# failed install is retried, and a changed list below is installed next time.
 set -eu
+
+# jq, ripgrep and betterleaks: the Claude hooks and settings from seed-home need them.
+tools="starship flyline jq ripgrep betterleaks claude-code@latest"
 
 [ -e /run/.containerenv ] || exit 0       # not in a container
 
 prefix=/home/linuxbrew/.linuxbrew
-[ -x "$prefix/bin/starship" ] && [ -e "$prefix/lib/bash/flyline" ] && exit 0
+stamp=$prefix/.box-tools
+[ "$(cat "$stamp" 2>/dev/null)" != "$tools" ] || exit 0
 
+export PATH="$prefix/bin:$PATH"
 if [ ! -x "$prefix/bin/brew" ]; then
     installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
     NONINTERACTIVE=1 /bin/bash -c "$installer"
 fi
-"$prefix/bin/brew" install starship flyline
+# shellcheck disable=SC2086 # one word per tool
+brew install $tools
+echo "$tools" > "$stamp"

@@ -1,18 +1,17 @@
-# Deliberately minimal: starship, mise and flyline. The host's shared.bash is not
-# sourced — it points EDITOR/PAGER/MANPAGER at tools (hx, ov, bat) and runs
+# Deliberately minimal: starship and flyline. The host's shared.bash is not
+# sourced — it points EDITOR/PAGER/MANPAGER at tools (nvim, ov, bat) and runs
 # zoxide/fastfetch, none of which a fresh box has. Replaces the distro's skel
-# .bashrc; its skel .profile sources this for the login shell distrobox starts.
+# .bashrc; its skel .bash_profile (.profile on Debian) sources this
+# for the login shell distrobox starts.
 
 # Fedora-family bash doesn't read /etc/bashrc on its own; Debian's reads
 # /etc/bash.bashrc itself.
 [[ -f /etc/bashrc ]] && . /etc/bashrc
 
-# The PATH loop is only a safety net for shells that don't inherit the host env
-# (su, cron); distrobox forwards the host's PATH anyway. Homebrew is the box's
-# own, if it has one (see scratch.ini); the host's is not mounted.
-# Appended, not prepended, so the box's own toolchain wins.
-for _d in {{ .chezmoi.homeDir }}/{bin,.local/bin} /home/linuxbrew/.linuxbrew/{bin,sbin}; do
-    [[ -d $_d && ":$PATH:" != *":$_d:"* ]] && PATH="$PATH:$_d"
+# distrobox.conf sets PATH; this adds the box's own ~/.local/bin, and Homebrew for
+# shells that start without that environment (su, cron).
+for _d in /home/linuxbrew/.linuxbrew/{bin,sbin} "$HOME/.local/bin"; do
+    [[ ":$PATH:" == *":$_d:"* ]] || PATH="$PATH:$_d"
 done
 unset _d
 export PATH
@@ -26,7 +25,6 @@ unset _e
 [[ $- == *i* ]] || return
 
 command -v starship >/dev/null && eval "$(starship init bash)"
-command -v mise >/dev/null && eval "$(mise activate bash)"
 
 # $HOME is the box's own, so ~/.bash_history and flyline's JSONL store stay
 # per-box.

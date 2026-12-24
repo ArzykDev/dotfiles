@@ -16,6 +16,8 @@ chezmoi's source-state naming format, then applied into `$HOME`.
 - `dot_zshrc.shared` - shared Zsh configuration
 - `dot_bashrc.d/shared.bash` - shared Bash configuration (flyline, starship,
   zoxide, mise), sourced by Fedora's stock `~/.bashrc` loop
+- `dot_config/distrobox/` - box defaults, and `scratch.ini` for a disposable box
+  with its own Homebrew and Claude Code (not a sandbox: the real home is mounted)
 
 Anything machine-local or secret-bearing stays out of this repo (it is public)
 and lives in an untracked `~/.bashrc.d/work.bash`, which the same loop picks up
