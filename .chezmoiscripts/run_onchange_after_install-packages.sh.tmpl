@@ -21,10 +21,15 @@ brew {{ . | quote }}
 {{ range .packages.darwin.brews -}}
 brew {{ . | quote }}
 {{ end -}}
-{{ else -}}
-{{ range .packages.linux.brews -}}
-brew {{ . | quote }}
-{{ end -}}
 {{ end -}}
 EOF
+
+{{ range .packages.uv -}}
+"${brew%/*}/uv" tool install {{ . | quote }}
+{{ end -}}
+{{ if eq .chezmoi.os "linux" -}}
+{{ range .packages.linux.uv -}}
+"${brew%/*}/uv" tool install {{ . | quote }}
+{{ end -}}
+{{ end -}}
 {{ end -}}

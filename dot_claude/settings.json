@@ -18,7 +18,7 @@
       "Bash(fd:*)",
       "Bash(eza:*)",
       "Bash(bat:*)",
-      "Bash(tokei:*)",
+      "Bash(scc:*)",
       "Bash(jq:*)",
       "Bash(yq:*)",
       "Bash(dua:*)",

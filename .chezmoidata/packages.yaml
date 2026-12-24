@@ -1,6 +1,10 @@
 packages:
-  # Homebrew on every platform. Runtimes and the Go/Node tools tied to them live
-  # in mise (dot_config/mise/config.toml): brew would add its own node and go.
+  # Where a tool goes:
+  # 1. Runtimes and package managers that projects pin: mise
+  #    (dot_config/mise/config.toml), or uv for Python itself.
+  # 2. Anything else: Homebrew, unless its formula pulls in a second runtime:
+  #    brew deps <tool> | grep -E '^(python|node|go)(@|$)'
+  # 3. If it does, or there is no formula: uv for Python tools, mise for the rest.
   brews:
     [
       "age",
@@ -17,6 +21,8 @@ packages:
       "gh",
       "git-credential-oauth",
       "git-delta",
+      "gopls",
+      "gotestsum",
       "hyperfine",
       "jq",
       "lazygit",
@@ -24,12 +30,13 @@ packages:
       "neovim",
       "ov",
       "ripgrep",
+      "ruff",
+      "scc",
       "shellcheck",
       "shfmt",
       "starship",
       "tealdeer",
       "tinymist",
-      "tokei",
       "tombi",
       "topgrade",
       "tuicr",
@@ -43,6 +50,8 @@ packages:
   # macOS only: Linux distros already ship a current bash.
   darwin:
     brews: ["bash", "bash-completion@2"]
+  # Python tools, each in its own venv (uv tool install).
+  uv: ["basedpyright", "glances", "poetry"]
   # Linux only: on macOS it would bypass the Finder Trash; use the built-in trash.
   linux:
-    brews: ["trash-cli"]
+    uv: ["trash-cli"]
