@@ -1,0 +1,6 @@
+{
+  "name": "progress-bar",
+  "version": "0.2.0",
+  "description": "Live progress bar with percentage and time left for running Bash commands",
+  "types": "./types/index.d.ts"
+}

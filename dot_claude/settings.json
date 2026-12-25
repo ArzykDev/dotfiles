@@ -4,7 +4,7 @@
   "env": {
     "USE_BUILTIN_RIPGREP": "0",
     "CLAUDE_CODE_PLUGIN_PREFER_HTTPS": "1",
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/usage-guard",
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/usage-guard:~/.claude/mods/progress-bar",
     "CLAUDE_CODE_SUBAGENT_MODEL": "claude-opus-5-5"
   },
   "permissions": {
@@ -175,6 +175,14 @@
   "syntaxHighlightingDisabled": false,
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "high"
+    }
+  },
   "autoDreamEnabled": true,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
@@ -184,10 +192,5 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true,
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
-    }
-  }
+  "voiceEnabled": true
 }
