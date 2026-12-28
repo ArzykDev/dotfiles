@@ -17,6 +17,9 @@ fi
 {{ range .packages.brews -}}
 brew {{ . | quote }}
 {{ end -}}
+{{ range .packages.casks -}}
+cask {{ . | quote }}, trusted: true
+{{ end -}}
 {{ if eq .chezmoi.os "darwin" -}}
 {{ range .packages.darwin.brews -}}
 brew {{ . | quote }}

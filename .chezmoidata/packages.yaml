@@ -47,6 +47,8 @@ packages:
       "yq",
       "zoxide",
     ]
+  # Third-party taps, by full name. Core's "ant" is Apache Ant.
+  casks: ["anthropics/tap/ant"]
   # macOS only: Linux distros already ship a current bash.
   darwin:
     brews: ["bash", "bash-completion@2"]
