@@ -19,11 +19,12 @@ redact() {
     { echo "secret-redact: betterleaks not on PATH, output NOT scanned" >&2; return 0; }
   strings=$(jq -r '[.tool_response | .. | strings] | join("\n")' <<<"$in")
   [[ -z $strings ]] && return 0
-  findings=$(betterleaks stdin --no-banner -l error --redact=0 --exit-code 0 \
-    -f json -r - <<<"$strings" 2>/dev/null) || return 0
+  findings=$(betterleaks stdin --no-banner -l error --exit-code 0 \
+    -o - <<<"$strings" 2>/dev/null) ||
+    { echo "secret-redact: betterleaks failed, output NOT scanned" >&2; return 0; }
   # Longest first so a secret nested in another rule's match is fully covered.
-  findings=$(jq -c '[.[] | select(.Secret | length >= 8) | {s: .Secret, r: .RuleID}]
-    | unique_by(.s) | sort_by(-(.s | length))' <<<"${findings:-[]}")
+  findings=$(jq -c '[.findings[] | select(.match.value | length >= 8) | {s: .match.value, r: .rule_id}]
+    | unique_by(.s) | sort_by(-(.s | length))' <<<"$findings")
   [[ $findings == "[]" ]] && return 0
   jq -c --argjson f "$findings" --arg m "$MARK" '
     (.tool_response | walk(if type == "string"
