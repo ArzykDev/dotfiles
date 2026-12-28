@@ -5,7 +5,7 @@
     "USE_BUILTIN_RIPGREP": "0",
     "CLAUDE_CODE_PLUGIN_PREFER_HTTPS": "1",
     "CLAUDE_CODE_PLUGIN_DIRS": "~/.claude/mods/usage-guard:~/.claude/mods/progress-bar",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-opus-5-5"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "opus"
   },
   "permissions": {
     "allow": [

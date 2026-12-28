@@ -154,7 +154,7 @@ scan any plan or notes pasted into a PR body for a stray "Fixes #42" first.
 ## Subagents
 
 Never set `model` on an Agent call or a workflow `agent()` unless I explicitly
-ask for a specific model. Settings pin the default subagent model (Opus 5.5
+ask for a specific model. Settings pin the default subagent model (`opus`
 via `CLAUDE_CODE_SUBAGENT_MODEL`); an explicit `model` overrides it.
 
 Every brief must tell the agent to:
