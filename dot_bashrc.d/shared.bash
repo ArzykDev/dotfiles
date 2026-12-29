@@ -9,6 +9,8 @@
 # desktop session, and brew's dbus and friends must not shadow the system's.
 if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
     export HOMEBREW_PREFIX=/home/linuxbrew/.linuxbrew
+    # sudoedit looks up bare names in secure_path, which lacks brew.
+    export SUDO_EDITOR=$HOMEBREW_PREFIX/bin/nvim
     [[ ":$PATH:" == *":$HOMEBREW_PREFIX/bin:"* ]] ||
         PATH="$PATH:$HOMEBREW_PREFIX/bin:$HOMEBREW_PREFIX/sbin"
 fi
