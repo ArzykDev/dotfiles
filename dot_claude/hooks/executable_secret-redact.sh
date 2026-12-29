@@ -10,6 +10,10 @@
 # Self-test: secret-redact.sh --test
 set -euo pipefail
 
+# Homebrew first: a project's mise pin can put betterleaks 1.x on PATH, whose
+# flags and JSON differ from the v2 ones used here.
+PATH="/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
+
 # Split so this file never contains the marker itself.
 MARK="[REDACTED""-SECRET:"
 
