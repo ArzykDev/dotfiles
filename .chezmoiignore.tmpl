@@ -1,9 +1,12 @@
 {{ if ne .chezmoi.os "windows" }}
 .chezmoiscripts/windows/**
 Documents
+{{ else }}
+scratch
 {{ end }}
 {{ if ne .chezmoi.os "linux" }}
 .config/distrobox
+.claude/skills/game-check
 {{ end }}
 .codex/config.reference.toml
 README.md

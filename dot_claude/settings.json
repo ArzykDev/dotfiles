@@ -183,7 +183,7 @@
       "effortLevel": "high"
     }
   },
-  "autoDreamEnabled": true,
+  "autoDreamEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "auto",

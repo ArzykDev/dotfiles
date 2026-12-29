@@ -1,0 +1,92 @@
+# ~/scratch: one-off tasks
+
+Most tasks need no folder and leave nothing behind. Keep only what would hurt to lose.
+
+This file goes to every machine from a public chezmoi repo. Change it there, not here, and keep
+names and facts about one person, machine or task out of it.
+
+The change log is `~/scratch/records/changes.md` and the ledger of finished tasks is
+`~/scratch/records/tasks.md`, unless your memory names other files.
+
+## Where files go
+
+- **Session scratchpad: the default.** For small files that are quick to redo, a few hundred MB in
+  total. It can be in RAM, and a reboot or a few idle days can wipe it.
+- **`/var/tmp/claude/<task>/`:** throwaway files that are big, of unknown size (clones, downloads,
+  video) or slow to redo. It has no backup, and files unused for 30 days may be deleted.
+- **`~/scratch/<task>/`: only when** you hold the only copy of something, the task or its result
+  will be picked up in another session, or the user asks for it.
+
+Before writing more than a few GB, check the free space. Ask if you would use more than half of it.
+
+## Work
+
+- Anything in `~/scratch` that your task didn't create belongs to the user or another task. Ask
+  before you change, move or delete it.
+- Don't edit the user's documents, photos, videos and the like in place: write to a new file.
+  Replace, rename or move an original only if they asked for that, and only after checking the
+  result.
+- Before a bulk rename or move, show a sample and save an old-to-new list in `~/scratch/records/`.
+- A long job writes to a temporary name and renames the file when it is complete, so that half a
+  result never looks finished.
+{{- if eq .chezmoi.os "linux" }}
+- If a tool is missing and the machine has distrobox, install and run it in a box:
+  `distrobox enter claude-scratch -- <command>`. In the box, `~` is different and the host's
+  `/var/tmp` is `/run/host/var/tmp`. If `distrobox list` doesn't show the box, create it first with
+  `distrobox assemble create --file ~/.config/distrobox/scratch.ini`.
+{{- end }}
+- Never write passwords, keys or tokens into notes, logs or memory.
+- Don't create a `CLAUDE.md` or `CLAUDE.local.md` here or in a task folder. It stops this file from
+  loading.
+
+## Config changes
+
+Log every configuration change that stays in place, on this machine or another device, unless it is
+committed to git (chezmoi). Add the line to the change log before you make the change, and name the
+machine it is on:
+
+    - 2026-03-14 <machine>: foo starts at login. Undo: remove `autostart` from ~/.config/foo.toml
+
+- The undo must work without a task folder. If it doesn't fit on the line, save the original as
+  `~/scratch/records/<date>-<file>`.
+- Delete the line and the saved file once the change is undone or gone.
+- To find an old change, also search `~/scratch/archive/` and the chezmoi git history.
+
+## Task folders
+
+- If the request may continue earlier work, search the ledger and the change log, and list
+  `~/scratch`, `~/scratch/archive` and `/var/tmp/claude`. Start from the folder's `README.md` and
+  check that it still holds.
+- Name a new folder after its topic, like `printer-setup`. Keep a `README.md` in it with the goal,
+  state, next step, commands for long jobs and any other task folder it uses, updated at each
+  milestone so a new session can take over.
+- A folder with only a `PROMPT.md` is a task the user has queued. Do the work there.
+- Backup software can skip a folder that holds a valid `CACHEDIR.TAG`. Put one into a subfolder of
+  large files that can be regenerated or exist elsewhere:
+
+      printf 'Signature: 8a477f597d28d172789f06886806bc55\n' > <subfolder>/CACHEDIR.TAG
+
+## Finish
+
+Clean up in the turn that delivers the result, without asking: the user often leaves without
+replying. Keep only files they still have to test or choose from.
+
+1. Put results where the user wants them, or next to the originals.
+2. If something will likely be used again, such as a script, keep it with a short README, a few MB
+   at most, in `~/scratch/archive/<YYYY-MM-DD>-<task>/`. This is rare. A finished project is no
+   reason.
+3. If the task had a folder or took real work, add a line to the ledger, newest last, unless the
+   change log covers it. `(folder)` means it is in `archive/`:
+
+       - 2026-03 printer-setup: outcome and dead ends (memory: <name>) (folder)
+
+4. Delete your `/var/tmp/claude/<task>/` and large scratchpad files, and trash the task folder. If
+   the machine has no trash command, delete it and say so. Ask first only if that would remove the
+   only copy of something, unpushed git work, files the user put there (except `PROMPT.md`), or a
+   folder that another task or a memory mentions: search `~/scratch` and your memory folder for its
+   name. A copy elsewhere counts only after you have compared the two.
+
+When you trash or archive something, offer in one line to trash other task folders untouched for 30
+days, except queued ones and any whose README says `Keep:`, and archive entries older than a year.
+
+Never empty the trash.
